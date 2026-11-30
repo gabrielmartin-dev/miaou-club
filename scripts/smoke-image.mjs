@@ -118,9 +118,7 @@ try {
   const notice = await fetch(origin + "/acces");
   if (
     notice.status !== 200 ||
-    !(await notice.text()).includes(
-      "Les inscriptions ne sont pas encore ouvertes.",
-    )
+    !(await notice.text()).includes("Accès réservé.")
   )
     throw new Error("Astro/React notice failed in image");
   console.log(
