@@ -19,7 +19,7 @@ concurrency:
   group: deploy-preproduction
   cancel-in-progress: false
 env:
-  IMAGE: ghcr.io/fluffy1211/miaou-preproduction
+  IMAGE: ghcr.io/gabrielmartin-dev/miaou-preproduction
 jobs:
   deploy:
     runs-on: ubuntu-24.04
@@ -54,7 +54,7 @@ jobs:
         env:
           SHA: ${{ steps.candidate.outputs.sha }}
           GHCR_TOKEN: ${{ secrets.GHCR_TOKEN || github.token }}
-          GHCR_USER: ${{ secrets.GHCR_TOKEN && 'fluffy1211' || github.actor }}
+          GHCR_USER: ${{ secrets.GHCR_TOKEN && 'gabrielmartin-dev' || github.actor }}
         run: |
           node scripts/load-candidate.mjs candidate run.json preproduction "$SHA"
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
