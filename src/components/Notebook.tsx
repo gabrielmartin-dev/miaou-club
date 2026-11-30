@@ -198,9 +198,6 @@ export function Notebook({ id }: { id?: string }) {
               <div className="encounter-editor">
                 <aside>
                   <Polaroid image={entry.image} title={entry.title} />
-                  <p className="encounter-privacy">
-                    La photo et la date de publication restent fixes.
-                  </p>
                 </aside>
                 <div>
                   <h1 ref={editHeading} tabIndex={-1}>
