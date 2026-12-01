@@ -30,7 +30,7 @@ const errorMessages: Record<string, string> = {
   conflict: "Ce pseudo est déjà pris, choisis-en un autre.",
 };
 function handleProblem(value: string): string | null {
-  const v = value.trim();
+  const v = value;
   if (v.length < 3) return "Au moins 3 caractères (" + v.length + "/3)";
   if (v.length > 30) return "30 caractères au maximum";
   if (!/^[A-Za-z0-9_]+$/.test(v))
