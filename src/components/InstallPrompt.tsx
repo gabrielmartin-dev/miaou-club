@@ -51,9 +51,6 @@ export function InstallPrompt() {
         aria-labelledby="install-title"
       >
         <h2 id="install-title">Installe Miaou Club</h2>
-        <p>
-          Ajoute l’appli à ton écran d’accueil pour l’ouvrir en plein écran.
-        </p>
         {event ? (
           <button
             className="encounter-button"
