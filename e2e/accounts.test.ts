@@ -84,7 +84,7 @@ test("non admitted signup and external return refuse without exposing group cont
     .getByRole("button", { name: "Créer mon compte", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    "L’action n’a pas abouti",
+    "Inscription impossible",
   );
   expect((await context.request.get("/api/v1/access")).status()).toBe(401);
   await page.goto("/profil?retour=https%3A%2F%2Foutside.example.test");

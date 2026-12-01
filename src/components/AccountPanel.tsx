@@ -129,6 +129,7 @@ export function AccountPanel({
     path: string,
     body: Record<string, unknown> | undefined,
     method = "POST",
+    fallback = "L’action n’a pas abouti. Vérifie les informations et tes droits d’accès.",
   ) {
     setBusy(true);
     setMessage("");
@@ -145,8 +146,7 @@ export function AccountPanel({
             ? `Réessaie dans ${result.retryAfter ?? 30} secondes.`
             : r.status === 503
               ? "Le service est temporairement indisponible."
-              : (errorMessages[result?.code] ??
-                "L’action n’a pas abouti. Vérifie les informations et tes droits d’accès."),
+              : (errorMessages[result?.code] ?? fallback),
         );
         return null;
       }
@@ -164,17 +164,24 @@ export function AccountPanel({
   };
   const go = () => window.location.assign(returnTo);
   async function login(e: SubmitEvent<HTMLFormElement>) {
-    const result = await send("/api/auth/sign-in/email", values(e));
+    const result = await send(
+      "/api/auth/sign-in/email",
+      values(e),
+      "POST",
+      "E-mail ou mot de passe incorrect.",
+    );
     if (result?.twoFactorRedirect) setChallenge(true);
     else if (result) go();
   }
   async function signup(e: SubmitEvent<HTMLFormElement>) {
     const v = values(e);
     if (
-      await send("/api/auth/sign-up/email", {
-        ...v,
-        acceptedTerms: v.acceptedTerms === "on",
-      })
+      await send(
+        "/api/auth/sign-up/email",
+        { ...v, acceptedTerms: v.acceptedTerms === "on" },
+        "POST",
+        "Inscription impossible : vérifie ton e-mail, ton pseudo et ton mot de passe. Ton adresse doit aussi avoir été admise.",
+      )
     )
       go();
   }
