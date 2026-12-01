@@ -520,12 +520,6 @@ body > .skip-link:focus {
   font-size: var(--text-xl);
   font-family: var(--display);
 }
-.discovery-greeting {
-  font-family: var(--display);
-  font-size: var(--text-lg);
-  color: var(--muted);
-  margin-bottom: var(--space-2);
-}
 .pill-links {
   display: flex;
   flex-wrap: wrap;
