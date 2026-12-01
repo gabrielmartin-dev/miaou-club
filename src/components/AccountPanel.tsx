@@ -617,7 +617,6 @@ export function AccountPanel({
       ) : mode === "signup" ? (
         <>
           <h1>Crée ton petit carnet.</h1>
-          <p>Miaou Club est réservé aux amis admis par Gabriel.</p>
           {options.signup ? (
             <form onSubmit={signup}>
               <NewHandle />

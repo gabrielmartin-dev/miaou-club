@@ -29,7 +29,6 @@ export function Discovery({
     [next, setNext] = useState<string | null>(null),
     [own, setOwn] = useState<EncounterView | null>(null),
     [owner, setOwner] = useState(""),
-    [name, setName] = useState(""),
     [myHandle, setMyHandle] = useState(""),
     [profile, setProfile] = useState<Profile | null>(null),
     [noFriends, setNoFriends] = useState(false),
@@ -110,7 +109,6 @@ export function Discovery({
           setReady(true);
           setNoFriends(friends !== null && friends.people.length === 0);
           setOwner(me.user.id);
-          setName(me.profile?.handle ?? me.profile?.displayName ?? "Membre");
           setMyHandle(me.profile?.handle ?? "");
           setProfile(p?.profile ?? null);
           setEntries(page.encounters);
@@ -183,9 +181,6 @@ export function Discovery({
   }
   return (
     <section aria-busy={busy}>
-      {mode === "home" && name && (
-        <p className="discovery-greeting">Bonjour {name}</p>
-      )}
       <h1>
         {mode === "home"
           ? "Les dernières rencontres."
