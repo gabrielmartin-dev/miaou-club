@@ -25,10 +25,48 @@ const errorMessages: Record<string, string> = {
   PASSWORD_TOO_LONG: "Ton mot de passe est trop long (128 caractères maximum).",
   INVALID_EMAIL_OR_PASSWORD: "E-mail ou mot de passe incorrect.",
   HANDLE_INVALID:
-    "Ton pseudo doit faire 3 à 30 caractères : minuscules, chiffres ou tiret bas.",
+    "Ton pseudo doit faire 3 à 30 caractères : lettres, chiffres ou tiret bas.",
   HANDLE_TAKEN: "Ce pseudo est déjà pris, choisis-en un autre.",
   conflict: "Ce pseudo est déjà pris, choisis-en un autre.",
 };
+function handleProblem(value: string): string | null {
+  const v = value;
+  if (v.length < 3) return "Au moins 3 caractères (" + v.length + "/3)";
+  if (v.length > 30) return "30 caractères au maximum";
+  if (!/^[A-Za-z0-9_]+$/.test(v))
+    return "Uniquement des lettres, chiffres ou tirets bas, sans espace ni accent";
+  return null;
+}
+function NewHandle() {
+  const [value, setValue] = useState("");
+  const problem = value === "" ? "3 à 30 caractères" : handleProblem(value);
+  const ok = value !== "" && problem === null;
+  return (
+    <>
+      <label>
+        Ton pseudo
+        <input
+          name="name"
+          autoComplete="username"
+          pattern="[A-Za-z0-9_]{3,30}"
+          minLength={3}
+          maxLength={30}
+          aria-describedby="handle-rule"
+          aria-invalid={value !== "" && !ok}
+          onInput={(e) => setValue(e.currentTarget.value)}
+          required
+        />
+      </label>
+      <small
+        id="handle-rule"
+        aria-live="polite"
+        className={ok ? "account-rule account-rule-ok" : "account-rule"}
+      >
+        {ok ? "✓ Pseudo valide. Définitif." : "○ " + problem + ". Définitif."}
+      </small>
+    </>
+  );
+}
 function NewPassword({ name }: { name: string }) {
   const [length, setLength] = useState(0);
   const ok = length >= minPasswordLength;
@@ -91,6 +129,7 @@ export function AccountPanel({
     path: string,
     body: Record<string, unknown> | undefined,
     method = "POST",
+    fallback = "L’action n’a pas abouti. Vérifie les informations et tes droits d’accès.",
   ) {
     setBusy(true);
     setMessage("");
@@ -107,8 +146,7 @@ export function AccountPanel({
             ? `Réessaie dans ${result.retryAfter ?? 30} secondes.`
             : r.status === 503
               ? "Le service est temporairement indisponible."
-              : (errorMessages[result?.code] ??
-                "L’action n’a pas abouti. Vérifie les informations et tes droits d’accès."),
+              : (errorMessages[result?.code] ?? fallback),
         );
         return null;
       }
@@ -126,17 +164,24 @@ export function AccountPanel({
   };
   const go = () => window.location.assign(returnTo);
   async function login(e: SubmitEvent<HTMLFormElement>) {
-    const result = await send("/api/auth/sign-in/email", values(e));
+    const result = await send(
+      "/api/auth/sign-in/email",
+      values(e),
+      "POST",
+      "E-mail ou mot de passe incorrect.",
+    );
     if (result?.twoFactorRedirect) setChallenge(true);
     else if (result) go();
   }
   async function signup(e: SubmitEvent<HTMLFormElement>) {
     const v = values(e);
     if (
-      await send("/api/auth/sign-up/email", {
-        ...v,
-        acceptedTerms: v.acceptedTerms === "on",
-      })
+      await send(
+        "/api/auth/sign-up/email",
+        { ...v, acceptedTerms: v.acceptedTerms === "on" },
+        "POST",
+        "Inscription impossible : vérifie ton e-mail, ton pseudo et ton mot de passe. Ton adresse doit aussi avoir été admise.",
+      )
     )
       go();
   }
@@ -249,7 +294,7 @@ export function AccountPanel({
                     name="handle"
                     defaultValue={me.profile?.handle ?? ""}
                     readOnly={Boolean(me.profile?.handle)}
-                    pattern="[a-z0-9_]{3,30}"
+                    pattern="[A-Za-z0-9_]{3,30}"
                     minLength={3}
                     maxLength={30}
                     required
@@ -574,22 +619,7 @@ export function AccountPanel({
           <h1>Crée ton petit carnet.</h1>
           {options.signup ? (
             <form onSubmit={signup}>
-              <label>
-                Ton pseudo
-                <input
-                  name="name"
-                  autoComplete="username"
-                  pattern="[a-z0-9_]{3,30}"
-                  minLength={3}
-                  maxLength={30}
-                  aria-describedby="handle-rule"
-                  required
-                />
-              </label>
-              <small id="handle-rule" className="account-rule">
-                3 à 30 caractères : minuscules, chiffres ou tiret bas.
-                Définitif.
-              </small>
+              <NewHandle />
               {email}
               <NewPassword name="password" />
               {terms}

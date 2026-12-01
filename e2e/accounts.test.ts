@@ -56,6 +56,17 @@ test("admitted signup without verification, profile persistence, logout and prot
   await page.getByRole("button", { name: "Se connecter", exact: true }).click();
   await expect(page).toHaveURL(/\/figue$/);
 });
+test("signup pseudo rule is shown live while typing", async ({ page }) => {
+  await page.goto("/compte");
+  const input = page.getByLabel("Ton pseudo");
+  const rule = page.locator("#handle-rule");
+  await input.fill("ab");
+  await expect(rule).toContainText("Au moins 3 caractères");
+  await input.fill("Synthetic member");
+  await expect(rule).toContainText("sans espace");
+  await input.fill("Synthetic_Pseudo1");
+  await expect(rule).toContainText("Pseudo valide");
+});
 test("non admitted signup and external return refuse without exposing group content", async ({
   page,
   context,
@@ -73,7 +84,7 @@ test("non admitted signup and external return refuse without exposing group cont
     .getByRole("button", { name: "Créer mon compte", exact: true })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    "L’action n’a pas abouti",
+    "Inscription impossible",
   );
   expect((await context.request.get("/api/v1/access")).status()).toBe(401);
   await page.goto("/profil?retour=https%3A%2F%2Foutside.example.test");
