@@ -92,3 +92,30 @@ test("non admitted signup and external return refuse without exposing group cont
     page.getByRole("heading", { name: "Retrouve ton petit monde." }),
   ).toBeVisible();
 });
+
+test("signup reports an already used e-mail and password fields can be shown", async ({
+  page,
+}) => {
+  await page.goto("/compte");
+  await page.getByLabel("Ton pseudo").fill("member_duplicate");
+  await page
+    .getByLabel("Ton e-mail", { exact: true })
+    .fill("admin@example.test");
+  const password = page.getByLabel("Ton mot de passe", { exact: true });
+  await password.fill("synthetic-ui-password-long");
+  const toggle = page.getByRole("button", { name: "Afficher le mot de passe" });
+  await expect(password).toHaveAttribute("type", "password");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  await expect(password).toHaveAttribute("type", "text");
+  await expect(
+    page.getByRole("button", { name: "Cacher le mot de passe" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("checkbox").check();
+  await page
+    .getByRole("button", { name: "Créer mon compte", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    "Cet e-mail est déjà utilisé",
+  );
+});

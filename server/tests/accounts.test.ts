@@ -143,8 +143,8 @@ async function setup(url: string) {
 }
 test("signup with an existing e-mail reports a stable duplicate code", async () =>
   isolated(async (h) => {
-    const first = await h.member("dup@example.test");
-    const r = await first.call("/api/auth/sign-up/email", {
+    await h.member("dup@example.test");
+    const r = await h.client().call("/api/auth/sign-up/email", {
       email: "dup@example.test",
       name: "member_other",
       password: "synthetic-password-long",
