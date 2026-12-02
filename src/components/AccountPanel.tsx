@@ -1,4 +1,4 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useId, useState, type SubmitEvent } from "react";
 type Mode = "login" | "signup" | "forgot" | "reset" | "profile";
 type Profile = {
   handle: string | null;
@@ -26,6 +26,9 @@ const errorMessages: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "E-mail ou mot de passe incorrect.",
   HANDLE_INVALID:
     "Ton pseudo doit faire 3 à 30 caractères : lettres, chiffres ou tiret bas.",
+  USER_ALREADY_EXISTS: "Cet e-mail est déjà utilisé. Connecte-toi plutôt.",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL:
+    "Cet e-mail est déjà utilisé. Connecte-toi plutôt.",
   HANDLE_TAKEN: "Ce pseudo est déjà pris, choisis-en un autre.",
   conflict: "Ce pseudo est déjà pris, choisis-en un autre.",
 };
@@ -36,6 +39,53 @@ function handleProblem(value: string): string | null {
   if (!/^[A-Za-z0-9_]+$/.test(v))
     return "Uniquement des lettres, chiffres ou tirets bas, sans espace ni accent";
   return null;
+}
+function PasswordField({
+  name,
+  autoComplete,
+  label = "Ton mot de passe",
+  describedBy,
+  minLength,
+  onInput,
+}: {
+  name: string;
+  autoComplete: string;
+  label?: string;
+  describedBy?: string;
+  minLength?: number;
+  onInput?: (value: string) => void;
+}) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="account-field">
+      <label htmlFor={id}>{label}</label>
+      <span className="password-field">
+        <input
+          id={id}
+          name={name}
+          type={shown ? "text" : "password"}
+          autoComplete={autoComplete}
+          minLength={minLength}
+          maxLength={128}
+          aria-describedby={describedBy}
+          onInput={(e) => onInput?.(e.currentTarget.value)}
+          required
+        />
+        <button
+          type="button"
+          className="password-toggle"
+          aria-label={
+            shown ? "Cacher le mot de passe" : "Afficher le mot de passe"
+          }
+          aria-pressed={shown}
+          onClick={() => setShown(!shown)}
+        >
+          {shown ? "Cacher" : "Afficher"}
+        </button>
+      </span>
+    </div>
+  );
 }
 function NewHandle() {
   const [value, setValue] = useState("");
@@ -72,19 +122,13 @@ function NewPassword({ name }: { name: string }) {
   const ok = length >= minPasswordLength;
   return (
     <>
-      <label>
-        Ton mot de passe
-        <input
-          name={name}
-          type="password"
-          autoComplete="new-password"
-          minLength={minPasswordLength}
-          maxLength={128}
-          aria-describedby="password-rule"
-          onInput={(e) => setLength(e.currentTarget.value.length)}
-          required
-        />
-      </label>
+      <PasswordField
+        name={name}
+        autoComplete="new-password"
+        minLength={minPasswordLength}
+        describedBy="password-rule"
+        onInput={(v) => setLength(v.length)}
+      />
       <small
         id="password-rule"
         className={ok ? "account-rule account-rule-ok" : "account-rule"}
@@ -204,15 +248,7 @@ export function AccountPanel({
     </label>
   );
   const password = () => (
-    <label>
-      Ton mot de passe
-      <input
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        required
-      />
-    </label>
+    <PasswordField name="password" autoComplete="current-password" />
   );
   const status = (
     <p role="status" aria-live="polite" className="account-message">

@@ -141,6 +141,18 @@ async function setup(url: string) {
   }
   return { db, pool, auth, sent, client, member };
 }
+test("signup with an existing e-mail reports a stable duplicate code", async () =>
+  isolated(async (h) => {
+    const first = await h.member("dup@example.test");
+    const r = await first.call("/api/auth/sign-up/email", {
+      email: "dup@example.test",
+      name: "member_other",
+      password: "synthetic-password-long",
+      acceptedTerms: true,
+    });
+    assert.equal(r.status, 422);
+    assert.match((await r.json()).code, /^USER_ALREADY_EXISTS/);
+  }));
 test("admission and terms: refusal without acceptance, no anonymous ownership, unverified activation", async () =>
   isolated(async (h) => {
     const a = h.client();
