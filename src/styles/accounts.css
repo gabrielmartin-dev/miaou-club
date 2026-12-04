@@ -391,3 +391,44 @@ main:not(.encounter-main) .account-brand + * {
 main:not(.encounter-main) .account-panel > :last-child {
   margin-bottom: auto;
 }
+.account-field {
+  display: grid;
+  gap: var(--space-2);
+}
+.account-field label {
+  font-weight: 600;
+}
+.password-field {
+  position: relative;
+  display: block;
+}
+.account-panel .password-field input {
+  padding-right: 96px;
+}
+.account-panel .password-toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  transform: translateY(-50%);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--violet);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  box-shadow: none;
+  cursor: pointer;
+}
+.account-panel .password-toggle:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 2px;
+}
+.account-panel .password-toggle:hover:not(:disabled),
+.account-panel .password-toggle:active:not(:disabled) {
+  transform: translateY(-50%);
+  box-shadow: none;
+  text-decoration: underline;
+}
