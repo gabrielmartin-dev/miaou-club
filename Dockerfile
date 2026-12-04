@@ -16,7 +16,7 @@ FROM build AS production-dependencies
 RUN npm prune --omit=dev --omit=peer && rm -rf node_modules/drizzle-kit node_modules/@esbuild-kit
 FROM node:26.12.1-alpine AS runtime
 # Pick up OpenSSL security fixes published after the base image was built.
-RUN apk upgrade --no-cache libcrypto3 libssl3
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321
 COPY --from=build --chown=node:node /app/dist ./dist
