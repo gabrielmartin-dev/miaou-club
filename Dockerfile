@@ -1,4 +1,4 @@
-FROM node:26.12.1-alpine AS dependencies
+FROM node:26.14.0-alpine AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json server/package.json
@@ -14,7 +14,7 @@ FROM build AS production-dependencies
 # npm retains Drizzle Kit as Better Auth's optional peer. It is a schema-generation
 # tool, not a runtime dependency; migrations use the compiled ORM migrator.
 RUN npm prune --omit=dev --omit=peer && rm -rf node_modules/drizzle-kit node_modules/@esbuild-kit
-FROM node:26.12.1-alpine AS runtime
+FROM node:26.14.0-alpine AS runtime
 # Pick up OpenSSL security fixes published after the base image was built.
 RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client
 WORKDIR /app
